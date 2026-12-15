@@ -1,0 +1,724 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ST午後Ⅰ CBT演習 自己採点版</title>
+<meta name="claude:search" content="ITストラテジスト試験の午後Ⅰ記述式を90分のCBT形式で解く演習ページ。3問から2問を選んで字数制限つきの解答欄に入力し、提出後は観点キーワードによる自動採点の目安と模範解答を見ながら自己採点できる。解答を直して再採点もできる。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDPMincho:wght@400;700&display=swap">
+<style>
+/* Layout: CBT端末風。固定ヘッダ＋左に事例文（明朝の問題冊子）、右に解答欄の2ペイン。狭い画面では縦積み。 */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --paper:#fffdf8; --fg:#1a2430; --muted:#5a6676; --line:#d3dae2;
+  --accent:#1d5b86; --accent-ink:#ffffff; --accent-soft:#e1edf6;
+  --ok:#2b7a4b; --ok-soft:#e3f2e8; --warn:#a35f00; --warn-soft:#fbefdc; --bad:#b0281f; --bad-soft:#f9e3e1; --flag:#c26f00;
+  --sans:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+  --serif:"BIZ UDPMincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --bar-h:56px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151b; --surface:#19212a; --paper:#151c24; --fg:#e3e8ee; --muted:#9aa6b3; --line:#2d3743;
+  --accent:#72b2de; --accent-ink:#0b1822; --accent-soft:#1c3143;
+  --ok:#6cc58e; --ok-soft:#173225; --warn:#e5a64c; --warn-soft:#3a2a12; --bad:#f08a80; --bad-soft:#3d1c1a; --flag:#eaa93c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151b; --surface:#19212a; --paper:#151c24; --fg:#e3e8ee; --muted:#9aa6b3; --line:#2d3743;
+  --accent:#72b2de; --accent-ink:#0b1822; --accent-soft:#1c3143;
+  --ok:#6cc58e; --ok-soft:#173225; --warn:#e5a64c; --warn-soft:#3a2a12; --bad:#f08a80; --bad-soft:#3d1c1a; --flag:#eaa93c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.75}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:8px 14px;line-height:1.4}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+button.ghost{background:transparent}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+h1,h2,h3{text-wrap:balance;line-height:1.4;margin:0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;
+  min-height:var(--bar-h);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar .brand{font-weight:700;font-size:14px;letter-spacing:.02em;flex:1;min-width:0}
+.bar .brand small{display:block;font-weight:400;color:var(--muted);font-size:11px;letter-spacing:.08em}
+.bar .ctl{display:flex;gap:8px;align-items:center;padding-block:8px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;padding:4px 12px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.timer.warn{background:var(--bad-soft);color:var(--bad)}
+main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--muted);margin:0}
+.intro h1{font-size:30px;margin-top:4px}
+.rules{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:16px 0 0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.rules dt{color:var(--muted);font-size:13px}
+.rules dd{margin:0}
+h2.sec{font-size:18px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pcard{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.pcard:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-soft)}
+.pcard input{grid-row:span 3;width:18px;height:18px;margin-top:4px;accent-color:var(--accent)}
+.pno{font-weight:700;color:var(--accent)}
+.ptitle{font-weight:700}
+.ptheme{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{display:flex;gap:8px;align-items:baseline}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.tab small{font-variant-numeric:tabular-nums;opacity:.8}
+.split{display:grid;gap:16px}
+@media (min-width:960px){
+  .split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .split .pane{max-height:calc(100dvh - var(--bar-h) - 110px);overflow:auto}
+}
+.pane{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px}
+.case-pane{background:var(--paper)}
+.case-title{font-size:18px}
+.case-lead{font-size:13px;color:var(--muted);margin:4px 0 12px}
+.case{font-family:var(--serif);font-size:15.5px;line-height:1.95;max-width:42em}
+.case h4{font-family:var(--sans);font-size:14px;margin:18px 0 4px}
+.case p{margin:0 0 8px;text-indent:1em}
+.case p.item{text-indent:-1.6em;padding-left:1.6em}
+.case ul{margin:0 0 8px;padding-left:1.4em}
+.case li{margin-bottom:4px}
+.tbl{overflow-x:auto;margin:10px 0 14px}
+.tbl caption{font-family:var(--sans);font-size:13px;text-align:center;padding-bottom:4px}
+.tbl table{border-collapse:collapse;margin:0 auto;font-size:14px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{border:1px solid var(--fg);padding:4px 12px;text-align:center;white-space:nowrap}
+.tbl th{font-family:var(--sans);font-weight:700;background:var(--accent-soft)}
+.note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.q{display:flex;flex-direction:column;gap:12px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px dashed var(--line)}
+.q:last-child{border-bottom:0;margin-bottom:0}
+.q h3{font-size:16px}
+.q-lead{margin:0;font-size:14px}
+.sub{display:flex;flex-direction:column;gap:6px}
+.sub-head{display:flex;align-items:center;gap:10px}
+.sub-label{font-weight:700}
+.pts{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.flag{margin-left:auto;font-size:12px;padding:3px 10px}
+.flag[aria-pressed="true"]{border-color:var(--flag);color:var(--flag);font-weight:700}
+.flag[aria-pressed="true"]::before{content:"● "}
+.sub-text{margin:0;font-size:14px}
+textarea{width:100%;font:inherit;font-size:15px;line-height:1.7;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);resize:vertical}
+.counter{font-size:12px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.counter.over{color:var(--bad);font-weight:700}
+.rtable{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.rtable table{width:100%;border-collapse:collapse;font-size:14px}
+.rtable th,.rtable td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rtable tr:last-child td{border-bottom:0}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;font-weight:700}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.flagc{color:var(--flag);border:1px solid var(--flag)}
+.confirm{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--accent);border-radius:8px;background:var(--accent-soft)}
+.confirm p{margin:0}
+.summary{display:grid;grid-template-columns:auto 1fr;gap:16px 28px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px}
+.total{font-variant-numeric:tabular-nums;font-size:44px;font-weight:700;line-height:1}
+.total small{font-size:16px;color:var(--muted);font-weight:400}
+.judge{margin-top:8px}
+.bars{display:flex;flex-direction:column;gap:10px;min-width:0}
+.barrow{display:grid;grid-template-columns:3.5em 1fr 4.5em;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.track{height:10px;border-radius:5px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.fill{height:100%;background:var(--accent);transition:width .4s}
+@media (max-width:560px){.summary{grid-template-columns:1fr}}
+.notice{padding:12px 16px;border-radius:8px;background:var(--warn-soft);color:var(--fg);border:1px solid var(--warn);font-size:14px}
+.notice p{margin:0}
+.presult{display:flex;flex-direction:column;gap:14px}
+.phead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.phead h2{font-size:20px}
+.phead .pscore{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}
+details.casebox{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 16px}
+details.casebox summary{cursor:pointer;font-weight:700;font-size:14px}
+.rcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rhead .lbl{font-weight:700}
+.score{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+.score.ok{color:var(--ok)}.score.warn{color:var(--warn)}.score.bad{color:var(--bad)}
+.alabel{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.feedback{font-size:14px;display:flex;flex-direction:column;gap:6px}
+.feedback p{margin:0}
+.feedback .improve{padding:8px 12px;border-left:3px solid var(--ok);background:var(--ok-soft);border-radius:0 6px 6px 0}
+.feedback .err{color:var(--bad)}
+.ractions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.hist{color:var(--muted);font-variant-numeric:tabular-nums}
+details.model{font-size:14px;border-top:1px solid var(--line);padding-top:8px}
+details.model summary{cursor:pointer;color:var(--accent);font-weight:700}
+.model-ans{margin:8px 0 4px;padding:8px 12px;background:var(--accent-soft);border-radius:6px}
+details.model ul{margin:4px 0 0;padding-left:1.3em}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.fill{transition:none}}
+select{font:inherit;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.notice.info{background:var(--accent-soft);border-color:var(--accent)}
+.hits{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hits li{display:grid;grid-template-columns:7.5em 1fr;gap:10px;align-items:start}
+.hits .chip{text-align:center}
+</style>
+
+<header class="bar">
+  <div class="brand"><small>ITストラテジスト試験 演習</small>午後Ⅰ 記述式（CBT形式・自己採点版）</div>
+  <div class="ctl" id="ctl-exam" hidden>
+    <span class="timer" id="timer" aria-live="off">残り 90:00</span>
+    <button id="btn-to-review">見直し・提出</button>
+  </div>
+</header>
+<main>
+  <section id="scr-start"></section>
+  <section id="scr-exam" hidden></section>
+  <section id="scr-review" hidden></section>
+  <section id="scr-result" hidden></section>
+</main>
+
+<script>
+const PROBLEMS = [
+{
+  id:"q1", no:"問1", title:"調味料メーカーにおけるD2C事業の立上げ", theme:"事業戦略・新規事業／顧客データ活用",
+  lead:"調味料メーカーにおけるD2C事業の立上げに関する次の記述を読んで，設問に答えよ。",
+  caseHtml:`
+<h4>〔A社の概要〕</h4>
+<p>A社は，東北地方に本社を置く創業90年の調味料メーカーで，従業員数は320名，年間売上高は85億円である。主力商品は味噌，醤油及びだし調味料で，地元産の大豆と米麹を使った伝統的な製法に定評がある。</p>
+<p>A社の販売チャネル別の売上構成は，表1のとおりである。売上の大半は卸売業者を経由した量販店向けであり，A社は最終消費者の情報をほとんど把握していない。</p>
+<div class="tbl"><table><caption>表1　販売チャネル別の売上構成</caption>
+<tr><th>販売チャネル</th><th>売上構成比</th><th>5年前との比較</th></tr>
+<tr><td>量販店（卸売業者経由）</td><td>78%</td><td>横ばい</td></tr>
+<tr><td>業務用（外食・中食）</td><td>15%</td><td>減少</td></tr>
+<tr><td>直営店・通販</td><td>7%</td><td>微増</td></tr></table></div>
+<h4>〔経営環境〕</h4>
+<p>国内の味噌市場は，人口減少と食の簡便化によって縮小が続いている。また，量販店がプライベートブランド（PB）商品を拡大したことで価格競争が激しくなり，A社の営業利益率は5年前の6.2%から2.8%に低下した。</p>
+<p>一方で，発酵食品の健康価値への関心は高まっており，首都圏の30〜40代を中心に，減塩・無添加などの高付加価値商品を求める消費者が増えている。A社が3年前に発売した“生麹みそ”は，ECモールのレビューで高い評価を得ているが，ECモールへの出品は卸売業者に任せており，誰が購入しているのか，再購入しているのかをA社は知ることができない。</p>
+<h4>〔社長の方針〕</h4>
+<p>D社長は，新たな中期経営計画で“顧客と直接つながる発酵ライフ企業”への転換を掲げ，5年後に直販比率を20%，営業利益率を6%に引き上げる目標を示した。D社長は，経営企画部のE部長を責任者とするD2C（Direct to Consumer）事業の立上げを指示し，システム化構想を立案するために，ITストラテジストのF氏を経営企画部に配属した。</p>
+<h4>〔現状の業務と情報システム〕</h4>
+<p>F氏が現状を調査したところ，次のことが分かった。</p>
+<ul>
+<li>自社通販サイトは，電話・FAXによる注文の受付を補う目的で10年前に構築したもので，会員登録の仕組みがない。購入者の氏名と住所は受注システムに記録されているが，同一人物による複数回の購入は識別されていない。</li>
+<li>商品企画は営業部が担当しており，主に量販店のバイヤーの要望を基に企画している。消費者の声は，年1回の店頭アンケートでしか収集していない。</li>
+<li>製造は販売計画に基づく見込み生産であり，1ロット当たりの製造量が大きい。少量の詰め合わせやギフトには，手作業で対応している。</li>
+<li>情報システム部は3名で，15年前に導入した販売・生産管理パッケージの保守と社内ヘルプデスクを担っている。Webサービスの構築経験をもつ要員はいない。</li>
+</ul>
+<h4>〔D2C事業の構想〕</h4>
+<p>E部長とF氏は，次の三つの施策から成るD2C事業の構想をまとめた。</p>
+<p class="item">(1) 定期便サービス：季節ごとに仕込みの異なる味噌と使い切りサイズのだしを，毎月会員に届ける。収益計画上，定期便の継続率が事業の成否を大きく左右する。</p>
+<p class="item">(2) 会員基盤：自社通販サイト，ECモール及び直営店での購買を共通の会員IDにひも付け，顧客データ基盤に統合する。</p>
+<p class="item">(3) 発酵レシピコミュニティ：管理栄養士が監修したレシピを配信し，会員自身も料理の写真やレシピを投稿できるようにする。</p>
+<h4>〔量販店との関係〕</h4>
+<p>営業部からは，“直販を拡大すると，取引先の量販店や卸売業者から競合とみなされ，取引条件が悪化しかねない”という懸念が示された。E部長は，D2C事業で得られる消費者の嗜好や購買動向の分析結果を，量販店向けの商品企画や売場提案にも活用し，量販店とも共存共栄の関係を築く考えである。</p>`,
+  questions:[
+    {label:"設問1", lead:"〔経営環境〕及び〔社長の方針〕について，(1)，(2)に答えよ。", subs:[
+      {id:"q1-1-1", label:"(1)", text:"D社長が直販比率を高めようとしている狙いを，収益性の観点から30字以内で述べよ。", limit:30, points:6,
+       model:"価格競争を避け，高付加価値品を適正価格で売り利益率を高める",
+       criteria:["量販店のPB拡大などによる価格競争の影響を避ける（2点）","高付加価値商品を適正な価格で販売する（2点）","利益率を高める（2点）"]},
+      {id:"q1-1-2", label:"(2)", text:"“生麹みそ”が高い評価を得ているにもかかわらず，A社がその評価を事業に生かせていない理由を，25字以内で述べよ。", limit:25, points:6,
+       model:"出品を卸に任せ，購入者の情報を把握できないから",
+       criteria:["ECモールへの出品を卸売業者に任せている（3点）","購入者や再購入の状況を把握できない（3点）"]}
+    ]},
+    {label:"設問2", lead:"〔D2C事業の構想〕について，(1)〜(3)に答えよ。", subs:[
+      {id:"q1-2-1", label:"(1)", text:"定期便の継続率を高めるために，会員基盤と発酵レシピコミュニティをどのように活用すべきか。40字以内で述べよ。", limit:40, points:8,
+       model:"購買履歴や投稿から嗜好を把握し，好みに合う商品とレシピを提案して継続価値を高める",
+       criteria:["購買履歴や投稿内容から会員の嗜好を把握する（4点）","嗜好に合う商品・レシピを提案し，使い続ける価値を提供する（4点）"]},
+      {id:"q1-2-2", label:"(2)", text:"定期便サービスを実現するために，製造面で解決すべき課題を30字以内で述べよ。", limit:30, points:6,
+       model:"大ロットの見込み生産から，少量多品種の生産に対応すること",
+       criteria:["現状の大ロット・見込み生産からの転換（2点）","少量多品種・季節品・詰め合わせへの対応（定期便の需要に基づく生産計画も可）（4点）"]},
+      {id:"q1-2-3", label:"(3)", text:"各チャネルの購買を共通の会員IDにひも付けて統合する目的を，35字以内で述べよ。", limit:35, points:8,
+       model:"チャネルを横断して顧客の購買行動を把握し，施策や商品企画に生かすため",
+       criteria:["チャネルを横断して同一顧客の購買行動を把握する（4点）","販促・定期便の施策や商品企画に活用する（4点）"]}
+    ]},
+    {label:"設問3", lead:"〔現状の業務と情報システム〕及び〔量販店との関係〕について，(1)，(2)に答えよ。", subs:[
+      {id:"q1-3-1", label:"(1)", text:"E部長の考えに基づき，D2C事業の分析結果を提供することが量販店にもたらす利点を，35字以内で述べよ。", limit:35, points:8,
+       model:"消費者の嗜好に基づく売れる商品や売場の提案を受け，売上を伸ばせる",
+       criteria:["消費者データに基づく商品企画・売場提案を受けられる（4点）","量販店の売上・集客が向上する（4点）"]},
+      {id:"q1-3-2", label:"(2)", text:"F氏がシステム化構想を立案するに当たって，情報システム部の体制について懸念すべき点と，その対応策を40字以内で述べよ。", limit:40, points:8,
+       model:"Web構築の経験者がおらず要員も不足するので，外部パートナーの活用や人材確保を図る",
+       criteria:["懸念：Webサービス構築の経験者がおらず，既存保守で要員も不足（4点）","対応：外部パートナーの活用，デジタル人材の採用・育成（4点）"]}
+    ]}
+  ]
+},
+{
+  id:"q2", no:"問2", title:"運送会社における配車改革とIT投資評価", theme:"業務改革・IT投資評価／変革の推進",
+  lead:"運送会社における配車改革に関する次の記述を読んで，設問に答えよ。",
+  caseHtml:`
+<h4>〔B社の概要〕</h4>
+<p>B社は，中部地方を地盤とする運送会社で，保有車両は380台，従業員数は650名（うちドライバー480名），年間売上高は140億円である。食品・日用品メーカーの工場から物流センターへの幹線輸送と，小売チェーンの店舗配送を主な事業としている。営業所は本社営業所を含めて6か所ある。</p>
+<h4>〔経営環境〕</h4>
+<p>2024年4月から，自動車運転の業務に時間外労働の上限規制（年960時間）が適用された。B社のドライバーの平均年齢は52歳で，若手の採用は計画の半数程度にとどまっており，現在の運び方のままでは，3年後には受託している輸送量の約15%を運べなくなると試算されている。</p>
+<p>また，荷主からは，指定時刻どおりの納品に加えて，輸送に伴うCO<sub>2</sub>排出量の報告を求められるようになった。燃料費の高騰も続いており，採算が悪化している。</p>
+<h4>〔現状の配車業務〕</h4>
+<ul>
+<li>配車は，各営業所の配車係（全社で12名）が，荷主ごとの納品条件，車両の大きさ，ドライバーの勤務時間などを考慮して，表計算ソフトとホワイトボードを使って行っている。配車の品質は配車係の経験に依存しており，12名のうち5名が5年以内に定年を迎える。</li>
+<li>帰り便の荷物を確保できずに空車で戻る運行が多く，B社の実車率（走行距離のうち，荷物を積んで走った距離の割合）は62%と，同業他社に比べて低い。</li>
+<li>荷主の物流センターでの荷待ち時間は，1運行当たり平均1.8時間に達している。</li>
+<li>運行実績は，ドライバーが手書きした日報を事務員が入力しており，集計できるのは翌々日である。</li>
+</ul>
+<h4>〔配車改革の計画〕</h4>
+<p>G社長は，“運べない物流”を避け，持続的に輸送力を確保することを経営の最重要課題とし，経営企画部のITストラテジストのI氏に配車改革の計画立案を指示した。I氏は，情報システム課のH課長と協力して，次の三つから成る計画をまとめた。</p>
+<p class="item">(1) AI配車システム：受注情報，車両及びドライバーの勤務状況を基に，最適な配車案を自動で作成する。</p>
+<p class="item">(2) 車載端末：全車両に搭載し，位置情報と運行実績を自動で収集する。</p>
+<p class="item">(3) バース予約システム：荷主の物流センターと連携し，荷降ろしの時間帯を事前に予約する。</p>
+<p>初期投資は4.2億円，年間の運用費は0.6億円である。計画の効果見込みは表1のとおりである。</p>
+<div class="tbl"><table><caption>表1　配車改革の効果見込み</caption>
+<tr><th>指標</th><th>現状</th><th>導入3年後</th></tr>
+<tr><td>実車率</td><td>62%</td><td>70%</td></tr>
+<tr><td>配車業務の工数</td><td>12人分</td><td>7人分</td></tr>
+<tr><td>1運行当たりの荷待ち時間</td><td>1.8時間</td><td>0.8時間</td></tr>
+<tr><td>燃料費</td><td>－</td><td>3%削減</td></tr></table></div>
+<h4>〔経営会議での議論〕</h4>
+<p>経営会議で，財務担当役員から“効果が配車係の工数削減だけならば，投資の回収に10年以上掛かる”という指摘があった。I氏は，工数削減だけでなく，売上への効果と，荷主に対する非財務的な効果も含めて投資効果を示す必要があると考えた。</p>
+<h4>〔導入に向けた課題〕</h4>
+<p>配車係からは，“荷主ごとの細かい事情は，AIには分からない”という反発の声が上がった。そこでI氏は，配車係が経験的に考慮している条件を洗い出し，配車の制約条件としてシステムに登録する作業に，配車係自身を参加させることにした。</p>
+<p>また，I氏は，全営業所に一斉に導入するのではなく，取扱荷主数が最も多い本社営業所で先行導入し，その後に他の営業所へ展開する計画とした。さらに，導入後は，車載端末で収集したデータを用いて表1の指標を測定し，毎月の経営会議に報告することにした。</p>`,
+  questions:[
+    {label:"設問1", lead:"〔経営環境〕及び〔現状の配車業務〕について答えよ。", subs:[
+      {id:"q2-1-1", label:"①", pair:"q2-1-2", text:"B社が配車の仕組みを変えなければならない経営上の理由を二つ挙げ，それぞれ25字以内で述べよ。（一つ目）", limit:25, points:5,
+       model:"時間外規制下で，限られた人員で輸送力を維持するため",
+       criteria:["時間外労働の上限規制への対応（2点）","限られたドライバーで輸送力を確保する（3点）","※②と順不同"]},
+      {id:"q2-1-2", label:"②", pair:"q2-1-1", text:"（二つ目）", limit:25, points:5,
+       model:"熟練配車係の定年で，属人的な配車を続けられないため",
+       criteria:["配車係の定年・高齢化（2点）","経験に依存した属人的な配車が続けられない（3点）","※①と順不同"]}
+    ]},
+    {label:"設問2", lead:"〔経営会議での議論〕について，(1)，(2)に答えよ。", subs:[
+      {id:"q2-2-1", label:"(1)", text:"I氏が示すべき売上への効果を，表1の指標に触れて35字以内で述べよ。", limit:35, points:10,
+       model:"実車率向上と荷待ち削減で，同じ車両と人員で運べる量が増え受注を増やせる",
+       criteria:["実車率の向上・荷待ち時間の削減に触れている（4点）","同じ車両・ドライバーで輸送できる量が増える（3点）","受注・売上を拡大できる（3点）"]},
+      {id:"q2-2-2", label:"(2)", text:"I氏が示すべき，荷主に対する非財務的な効果を30字以内で述べよ。", limit:30, points:8,
+       model:"納品時刻の遵守とCO2排出量の報告ができ，荷主の評価が高まる",
+       criteria:["バース予約などによる納品時刻の遵守（3点）","CO2排出量の把握・報告（3点）","荷主からの評価・信頼の向上（2点）"]}
+    ]},
+    {label:"設問3", lead:"〔導入に向けた課題〕について，(1)〜(3)に答えよ。", subs:[
+      {id:"q2-3-1", label:"(1)", text:"I氏が，配車係を制約条件の登録作業に参加させる狙いを，40字以内で述べよ。", limit:40, points:8,
+       model:"暗黙知を形式知化して配車案の品質を確保し，当事者意識を高めて反発を和らげる",
+       criteria:["配車係の暗黙知を形式知化し，配車案の品質を確保する（4点）","当事者意識をもたせ，反発を和らげて定着させる（4点）"]},
+      {id:"q2-3-2", label:"(2)", text:"本社営業所で先行導入する狙いを，30字以内で述べよ。", limit:30, points:6,
+       model:"多様な条件下で効果と課題を検証し，全社展開のリスクを減らす",
+       criteria:["取扱荷主が多く多様な条件で検証できる（2点）","効果と課題を検証する（2点）","全社展開時のリスクを低減する（2点）"]},
+      {id:"q2-3-3", label:"(3)", text:"運行実績の収集方法を変えることは，投資効果の管理にどのように役立つか。40字以内で述べよ。", limit:40, points:8,
+       model:"車載端末で実績を自動収集し，実車率や荷待ち時間を正確かつ迅速に測定し評価できる",
+       criteria:["手書き日報から車載端末による自動・即時の収集に変わる（3点）","表1の指標を正確かつタイムリーに測定できる（3点）","効果の評価・改善につなげられる（2点）"]}
+    ]}
+  ]
+},
+{
+  id:"q3", no:"問3", title:"医療法人における電子カルテ統合とITガバナンス", theme:"IT戦略・ITガバナンス／システム化構想",
+  lead:"医療法人における電子カルテシステムの統合に関する次の記述を読んで，設問に答えよ。",
+  caseHtml:`
+<h4>〔C法人の概要〕</h4>
+<p>C法人は，人口約40万人の地方都市とその周辺で医療・介護事業を営む社会医療法人である。三つの病院（L病院，M病院，N病院），二つの介護老人保健施設及び訪問看護ステーションを運営しており，職員数は約2,300名である。</p>
+<h4>〔現状の情報システム〕</h4>
+<p>各病院は，それぞれ異なるベンダーの電子カルテシステムと医事会計システムを個別に導入しており，システムの更新時期も表1のとおり病院ごとに異なる。</p>
+<div class="tbl"><table><caption>表1　各病院の電子カルテシステム</caption>
+<tr><th>病院</th><th>病床数</th><th>現行システムの導入</th><th>次回更新予定</th></tr>
+<tr><td>L病院</td><td>420床</td><td>2020年度</td><td>2029年度</td></tr>
+<tr><td>M病院</td><td>240床</td><td>2016年度</td><td>2027年度</td></tr>
+<tr><td>N病院</td><td>160床</td><td>2019年度</td><td>2028年度</td></tr></table></div>
+<ul>
+<li>患者が法人内の別の病院や介護施設に移る際は，紹介状と，検査画像を記録したCDを患者に持参してもらっており，移った先で同じ検査を再度実施することも少なくない。</li>
+<li>情報システムの担当者は各病院に1〜2名おり，それぞれの病院長の指示で業務を行っている。法人本部には情報システムを統括する部署がない。</li>
+<li>IT投資の可否は各病院長が判断しており，法人全体でITにどれだけの費用を掛けているかは把握されていない。</li>
+<li>昨年，同じ県内の他の病院がランサムウェアの被害を受け，診療を長期間停止した。C法人でも調査したところ，N病院でリモート保守用のVPN装置の脆弱性が1年以上放置されていたことが判明した。</li>
+</ul>
+<h4>〔理事長の方針〕</h4>
+<p>J理事長は，地域包括ケアの中核として法人内の医療と介護を切れ目なく提供すること，医師の働き方改革に対応して業務の効率を高めること，及び法人としての経営の統合効果を出すことを方針として掲げた。そのために，各病院の電子カルテシステムを，クラウドサービスとして提供される一つの電子カルテシステムに統合し，法人共通の患者IDを導入することを決めた。</p>
+<p>J理事長は，法人本部に医療DX推進室を新設し，ITストラテジストのK氏を室長に任命した。</p>
+<h4>〔K氏の推進方針〕</h4>
+<p>K氏は，次の方針で統合を進めることにした。</p>
+<p class="item">(1) IT運営委員会の設置：理事長を委員長とし，各病院長，看護部長及び事務長を委員とするIT運営委員会を設け，法人のIT投資の意思決定を一元化する。</p>
+<p class="item">(2) 業務の標準化：パッケージの標準機能に業務を合わせることを原則とし，個別のカスタマイズは行わない。各病院の医師が使っている独自の入力テンプレートは，診療科ごとに法人標準のテンプレートに集約する。</p>
+<p class="item">(3) 情報セキュリティの強化：統合を機に，法人全体の情報セキュリティ管理の水準を引き上げる。</p>
+<p class="item">(4) 統合の順序：最初にM病院を移行し，その後，N病院，L病院の順に移行する。</p>
+<h4>〔統合に対する意見〕</h4>
+<p>各病院の医師からは，使い慣れた操作方法やテンプレートを維持してほしいという要望が多く寄せられた。特に，法人内で最も規模が大きいL病院のL病院長は，“患者数が最も多いL病院の運用に合わせて，法人の標準を決めるべきだ”と主張している。</p>`,
+  questions:[
+    {label:"設問1", lead:"〔現状の情報システム〕について，(1)，(2)に答えよ。", subs:[
+      {id:"q3-1-1", label:"(1)", text:"各病院がシステムを個別に導入していることによって法人の経営に生じている問題を，IT投資の観点から30字以内で述べよ。", limit:30, points:6,
+       model:"法人全体のIT費用を把握できず，重複投資が生じている",
+       criteria:["法人全体のIT費用・投資を把握できない（3点）","重複投資が生じ，全体最適が図れない（3点）"]},
+      {id:"q3-1-2", label:"(2)", text:"患者に対するサービスの観点で生じている問題を，30字以内で述べよ。", limit:30, points:6,
+       model:"施設間で診療情報を共有できず，検査の重複や負担が生じている",
+       criteria:["施設間で診療情報が電子的に共有されない（3点）","検査の重複など患者の負担が生じている（3点）"]}
+    ]},
+    {label:"設問2", lead:"〔K氏の推進方針〕について，(1)，(2)に答えよ。", subs:[
+      {id:"q3-2-1", label:"(1)", text:"IT運営委員会に各病院長を委員として参加させる狙いを，35字以内で述べよ。", limit:35, points:8,
+       model:"統合の方針を各病院の合意の下で決め，院内の協力を得て推進するため",
+       criteria:["意思決定に参画させて合意を形成する（4点）","各病院内の協力・推進力を確保する（4点）"]},
+      {id:"q3-2-2", label:"(2)①", pair:"q3-2-3", text:"業務をパッケージの標準機能に合わせることで期待できる効果を二つ挙げ，それぞれ20字以内で述べよ。（一つ目）", limit:20, points:5,
+       model:"導入・保守の費用と期間を抑えられる",
+       criteria:["カスタマイズ削減による導入・保守の費用や期間の抑制，バージョンアップの容易化（5点）","※②と順不同"]},
+      {id:"q3-2-3", label:"(2)②", pair:"q3-2-2", text:"（二つ目）", limit:20, points:5,
+       model:"施設間で業務が統一され人員を融通できる",
+       criteria:["業務・データの標準化による人員の融通，データ活用，教育の効率化（5点）","※①と順不同"]}
+    ]},
+    {label:"設問3", lead:"〔K氏の推進方針〕及び〔統合に対する意見〕について，(1)〜(3)に答えよ。", subs:[
+      {id:"q3-3-1", label:"(1)", text:"L病院長の主張に対して，K氏はどのように対応すべきか。40字以内で述べよ。", limit:40, points:8,
+       model:"法人全体の最適化を判断基準とし，IT運営委員会で理事長の方針の下に標準を決める",
+       criteria:["特定の病院ではなく法人全体の最適化を判断基準とする（4点）","IT運営委員会で理事長の方針の下に決定する（4点）"]},
+      {id:"q3-3-2", label:"(2)", text:"クラウドサービスとして提供される電子カルテシステムに統合することで強化できる情報セキュリティ管理上の点を，30字以内で述べよ。", limit:30, points:6,
+       model:"法人全体で脆弱性管理と監視を一元化し，対策水準を揃える",
+       criteria:["各病院任せだった脆弱性管理・監視を一元化できる（3点）","法人全体で対策水準を均一に引き上げられる（3点）"]},
+      {id:"q3-3-3", label:"(3)", text:"最初にM病院を移行する理由を，表1を踏まえて25字以内で述べよ。", limit:25, points:6,
+       model:"更新時期が最も早く，現行の更新投資を避けられるから",
+       criteria:["更新時期が最も早い（3点）","現行システムの更新投資を避けられる（3点）（中規模で移行リスクを抑えられる趣旨も可）"]}
+    ]}
+  ]
+}
+];
+
+const LIMIT_SEC = 90*60;
+const KEY = "st-gogo1-cbt-noai-v1";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const len = s => [...String(s || "").replace(/\r?\n/g, "")].length;
+const P = id => PROBLEMS.find(p => p.id === id);
+const subsOf = p => p.questions.flatMap(q => q.subs.map(s => ({s, q})));
+const findSub = id => { for (const p of PROBLEMS) for (const q of p.questions) for (const s of q.subs) if (s.id === id) return {p, q, s}; };
+const pad = n => String(n).padStart(2, "0");
+
+const fresh = () => ({phase:"start", selected:[], answers:{}, flags:{}, startedAt:null, submittedAt:null, results:{}, self:{}});
+function load(){ try { const v = JSON.parse(localStorage.getItem(KEY)); return v && v.phase ? v : null; } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+let S = load() || fresh();
+let cur = null, timerId = null, aiState = "unknown", confirmOpen = false, resetOpen = false;
+const pending = new Set();
+
+function go(phase){
+  S.phase = phase; save();
+  for (const k of ["start","exam","review","result"]) $("#scr-"+k).hidden = k !== phase;
+  $("#ctl-exam").hidden = !(phase === "exam" || phase === "review");
+  ({start:renderStart, exam:renderExam, review:renderReview, result:renderResult})[phase]();
+  if (phase === "exam" || phase === "review") startTimer(); else stopTimer();
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 開始画面 ---------- */
+function renderStart(){
+  $("#scr-start").innerHTML = `
+  <div class="wrap">
+    <div class="intro">
+      <p class="eyebrow">情報処理技術者試験 ITストラテジスト試験（ST）演習</p>
+      <h1>午後Ⅰ 記述式</h1>
+      <dl class="rules">
+        <dt>試験時間</dt><dd>90分（開始と同時にタイマーが動きます。0になると自動で提出されます）</dd>
+        <dt>選択</dt><dd>問1〜問3から2問を選んで解答</dd>
+        <dt>解答</dt><dd>指定の字数以内で入力。句読点・記号・英数字も1字として数えます。字数を超えた解答は0点です</dd>
+        <dt>採点</dt><dd>提出後に採点の観点ごとのキーワードで自動採点（目安）し，模範解答を見て自己採点で調整（各問50点，計100点）。60点以上が合格水準です</dd>
+        <dt>見直し</dt><dd>結果画面で解答を直し，設問ごとに再採点できます</dd>
+      </dl>
+    </div>
+    <h2 class="sec">解答する問題を2問選んでください</h2>
+    <div class="pick">${PROBLEMS.map(p => `
+      <label class="pcard" for="pick-${p.id}">
+        <input type="checkbox" id="pick-${p.id}" value="${p.id}" ${S.selected.includes(p.id) ? "checked" : ""}>
+        <span class="pno">${p.no}</span><span class="ptitle">${p.title}</span><span class="ptheme">${p.theme}</span>
+      </label>`).join("")}</div>
+    <div class="actions">
+      <button id="btn-start" class="primary">試験を開始する</button>
+      <span id="pick-note" class="muted"></span>
+    </div>
+  </div>`;
+  const boxes = [...document.querySelectorAll(".pick input")];
+  const sync = (changed) => {
+    let on = boxes.filter(b => b.checked);
+    if (on.length > 2 && changed) { changed.checked = false; on = boxes.filter(b => b.checked); }
+    $("#btn-start").disabled = on.length !== 2;
+    $("#pick-note").textContent = on.length === 2 ? on.map(b => P(b.value).no).join("・") + " を解答します" : `あと${2 - on.length}問選んでください`;
+  };
+  boxes.forEach(b => b.addEventListener("change", () => sync(b)));
+  sync();
+  $("#btn-start").onclick = () => {
+    S = fresh();
+    S.selected = boxes.filter(b => b.checked).map(b => b.value);
+    S.startedAt = Date.now();
+    cur = S.selected[0];
+    go("exam");
+  };
+}
+
+/* ---------- 解答画面 ---------- */
+function counterHtml(v, limit){
+  const n = len(v);
+  return {cls: n > limit ? "counter over" : "counter", txt: n > limit ? `${n} / ${limit}字（${n - limit}字超過）` : `${n} / ${limit}字`};
+}
+function renderExam(){
+  if (!S.selected.includes(cur)) cur = S.selected[0];
+  const p = P(cur);
+  $("#scr-exam").innerHTML = `
+  <div class="tabs" role="tablist">${S.selected.map(id => {
+    const pp = P(id), subs = subsOf(pp);
+    const done = subs.filter(x => (S.answers[x.s.id] || "").trim()).length;
+    return `<button role="tab" class="tab" aria-selected="${id === cur}" data-tab="${id}">${pp.no}<small id="tabc-${id}">${done}/${subs.length}</small></button>`;
+  }).join("")}</div>
+  <div class="split">
+    <article class="pane case-pane">
+      <h2 class="case-title">${p.no}　${p.title}</h2>
+      <p class="case-lead">${p.lead}</p>
+      <div class="case">${p.caseHtml}</div>
+    </article>
+    <div class="pane ans-pane">
+      <p class="note">解答は指定の字数以内で入力してください。迷った設問は「見直し」を付けておくと，見直し画面で確認できます。</p>
+      ${p.questions.map(q => `
+      <section class="q">
+        <h3>${q.label}</h3>
+        <p class="q-lead">${q.lead}</p>
+        ${q.subs.map(s => { const c = counterHtml(S.answers[s.id], s.limit); return `
+        <div class="sub" id="box-${s.id}">
+          <div class="sub-head"><span class="sub-label">${s.label}</span><span class="pts">${s.points}点</span>
+            <button class="flag" data-flag="${s.id}" aria-pressed="${!!S.flags[s.id]}">見直し</button></div>
+          <p class="sub-text">${s.text}</p>
+          <textarea id="a-${s.id}" data-sub="${s.id}" rows="${Math.ceil(s.limit / 22) + 1}" aria-label="${q.label}${s.label}の解答">${esc(S.answers[s.id] || "")}</textarea>
+          <div class="${c.cls}" id="c-${s.id}">${c.txt}</div>
+        </div>`; }).join("")}
+      </section>`).join("")}
+    </div>
+  </div>`;
+}
+$("#scr-exam").addEventListener("input", e => {
+  const id = e.target.dataset.sub; if (!id) return;
+  S.answers[id] = e.target.value; save();
+  const c = counterHtml(e.target.value, findSub(id).s.limit);
+  const el = $("#c-" + id); el.className = c.cls; el.textContent = c.txt;
+  const subs = subsOf(P(cur));
+  $("#tabc-" + cur).textContent = `${subs.filter(x => (S.answers[x.s.id] || "").trim()).length}/${subs.length}`;
+});
+$("#scr-exam").addEventListener("click", e => {
+  const t = e.target.closest("[data-tab],[data-flag]"); if (!t) return;
+  if (t.dataset.tab) { cur = t.dataset.tab; renderExam(); window.scrollTo(0, 0); }
+  else { const id = t.dataset.flag; S.flags[id] = !S.flags[id]; save(); t.setAttribute("aria-pressed", !!S.flags[id]); }
+});
+$("#btn-to-review").onclick = () => { confirmOpen = false; go("review"); };
+
+function startTimer(){ stopTimer(); tick(); timerId = setInterval(tick, 1000); }
+function stopTimer(){ if (timerId) clearInterval(timerId); timerId = null; }
+function tick(){
+  const rem = LIMIT_SEC - Math.floor((Date.now() - S.startedAt) / 1000);
+  const el = $("#timer");
+  if (rem <= 0) { el.textContent = "残り 00:00"; submit(true); return; }
+  el.textContent = `残り ${pad(Math.floor(rem / 60))}:${pad(rem % 60)}`;
+  el.classList.toggle("warn", rem <= 600);
+}
+
+/* ---------- 見直し画面 ---------- */
+function renderReview(){
+  let empty = 0, over = 0, flagged = 0;
+  const rows = S.selected.flatMap(pid => subsOf(P(pid)).map(({s, q}) => {
+    const v = (S.answers[s.id] || "").trim(), n = len(v);
+    let st = `<span class="chip ok">解答済</span>`;
+    if (!v) { st = `<span class="chip bad">未解答</span>`; empty++; }
+    else if (n > s.limit) { st = `<span class="chip warn">字数超過</span>`; over++; }
+    if (S.flags[s.id]) flagged++;
+    return `<tr><td>${P(pid).no}</td><td>${q.label} ${s.label}</td><td>${n} / ${s.limit}字</td><td>${st}</td>
+      <td>${S.flags[s.id] ? `<span class="chip flagc">見直し</span>` : ""}</td>
+      <td><button data-jump="${s.id}">この設問へ</button></td></tr>`;
+  })).join("");
+  $("#scr-review").innerHTML = `
+  <div class="wrap">
+    <h2 class="sec">見直し</h2>
+    <p class="muted" style="margin:0">未解答 ${empty}件 ／ 字数超過 ${over}件 ／ 見直しマーク ${flagged}件</p>
+    <div class="rtable"><table>
+      <thead><tr><th>問</th><th>設問</th><th>字数</th><th>状態</th><th></th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="actions">
+      <button id="btn-back">解答に戻る</button>
+      <button id="btn-submit" class="primary">提出する</button>
+    </div>
+    <div class="confirm" id="confirm" ${confirmOpen ? "" : "hidden"}>
+      <p>提出すると試験を終了し，採点を始めます。結果画面では解答を直して再採点できます。</p>
+      <div class="actions"><button id="btn-submit-yes" class="primary">提出して採点する</button><button id="btn-submit-no" class="ghost">やめる</button></div>
+    </div>
+  </div>`;
+  $("#btn-back").onclick = () => go("exam");
+  $("#btn-submit").onclick = () => { confirmOpen = true; $("#confirm").hidden = false; $("#btn-submit-yes").focus(); };
+  $("#btn-submit-no").onclick = () => { confirmOpen = false; $("#confirm").hidden = true; };
+  $("#btn-submit-yes").onclick = () => submit(false);
+  $("#scr-review").querySelectorAll("[data-jump]").forEach(b => b.onclick = () => {
+    const id = b.dataset.jump; cur = findSub(id).p.id; go("exam");
+    const ta = $("#a-" + id); ta.scrollIntoView({block:"center"}); ta.focus();
+  });
+}
+
+function submit(auto){
+  if (S.phase === "result") return;
+  stopTimer();
+  S.submittedAt = Date.now(); S.autoSubmitted = auto;
+  go("result");
+  S.selected.forEach(pid => grade(pid, subsOf(P(pid)).map(x => x.s.id)));
+}
+
+/* ---------- 採点（観点キーワードによる自動採点＋自己採点） ---------- */
+const KW = {
+ "q1-1-1":[[["価格競争","PB","値下げ","価格"]],[["高付加価値","付加価値","高価格","適正価格","プレミアム"]],[["利益率","収益性","利益","採算","粗利"]]],
+ "q1-1-2":[[["卸"]],[["購入者","顧客","消費者","再購入","リピート"],["把握","分から","わから","知る","得られ","つかめ","不明"]]],
+ "q1-2-1":[[["購買履歴","履歴","投稿","購買データ","データ"],["嗜好","好み","ニーズ"]],[["提案","推奨","レコメンド","おすすめ","届け"],["継続","飽き","楽し","価値","解約"]]],
+ "q1-2-2":[[["見込み","大ロット","ロット"]],[["少量","多品種","小ロット","詰め合わせ","季節","需要","定期便"]]],
+ "q1-2-3":[[["チャネル","横断","統合","一元","同一顧客","名寄せ","識別"],["購買","行動","履歴"]],[["施策","販促","商品企画","企画","マーケティング","提案","LTV"]]],
+ "q1-3-1":[[["消費者","顧客","嗜好","データ","分析"],["提案","商品企画","売場","品揃え"]],[["売上","集客","販売","売れる"]]],
+ "q1-3-2":[[["Web","ウェブ","経験","スキル","ノウハウ"],["いない","不足","ない","足りな","乏し"]],[["外部","パートナー","ベンダー","委託","採用","育成","確保","人材"]]],
+ "q2-1-1":[[["規制","上限","時間外","960","労働時間","2024"]],[["ドライバー","人員","人手","運転手"],["輸送力","輸送量","運べ","維持","確保"]]],
+ "q2-1-2":[[["定年","退職","高齢","配車係"]],[["属人","経験","ベテラン","暗黙"],["続け","継続","維持","困難","できな","失わ"]]],
+ "q2-2-1":[[["実車率","荷待ち","空車","帰り便"]],[["同じ","同一","既存","限られた","車両","人員"],["運べる","輸送量","輸送能力","輸送力","運行回数","運べ"]],[["受注","売上","増収","取扱"]]],
+ "q2-2-2":[[["納品時刻","時刻","時間どおり","定時","予約","バース"]],[["CO2","排出量","二酸化炭素","環境"]],[["評価","信頼","満足","選ばれ","取引"]]],
+ "q2-3-1":[[["暗黙知","経験","ノウハウ","条件","制約"],["形式知","登録","反映","システム化","品質","精度"]],[["当事者","参画","納得","反発","抵抗","受け入れ","受容","主体","定着"]]],
+ "q2-3-2":[[["荷主","多様","多い","条件"]],[["検証","確認","評価","試行","効果"]],[["展開","リスク","全社","失敗"]]],
+ "q2-3-3":[[["車載","自動","リアルタイム","即時","迅速","手書き"]],[["実車率","荷待ち","指標","測定","把握","正確"]],[["評価","改善","検証","報告","管理","モニタ"]]],
+ "q3-1-1":[[["IT費用","費用","投資額","コスト","IT投資"],["把握","分から","見えな","不明","可視"]],[["重複","二重","最適","非効率","割高","ばらばら"]]],
+ "q3-1-2":[[["共有","連携","引き継"],["診療情報","情報","カルテ","検査","データ"]],[["重複","再検査","同じ検査","負担","待ち","手間"]]],
+ "q3-2-1":[[["合意","納得","参画","意見","関与","了承"]],[["協力","推進","浸透","抵抗","反発","徹底","院内"]]],
+ "q3-2-2":[[["費用","コスト","期間","保守","導入","バージョンアップ","カスタマイズ"]]],
+ "q3-2-3":[[["標準化","統一","人員","融通","異動","応援","データ活用","教育","共通"]]],
+ "q3-3-1":[[["法人全体","全体最適","法人","全体"]],[["委員会","理事長","方針"]]],
+ "q3-3-2":[[["一元","一括","集中","統括","脆弱性","監視","パッチ"]],[["水準","均一","統一","揃","底上げ","法人全体","事業者"]]],
+ "q3-3-3":[[["更新時期","更新","早い","最も早"]],[["投資","費用","コスト","二重","避け","回避","中規模","リスク"]]]
+};
+const norm = s => String(s || "").normalize("NFKC").toLowerCase();
+const scoredCrit = s => s.criteria.filter(c => !c.startsWith("※"));
+const critPts = c => Number((c.match(/（(\d+)点）/) || [])[1] || 0);
+function autoScore(s, ans){
+  const a = norm(ans), list = KW[s.id] || [];
+  const hits = scoredCrit(s).map((c, i) => {
+    const groups = list[i] || [], pts = critPts(c);
+    const m = groups.filter(g => g.some(k => a.includes(norm(k)))).length;
+    const got = !groups.length ? 0 : m === groups.length ? pts : m > 0 ? Math.floor(pts / 2) : 0;
+    return {text: c.replace(/（\d+点）/, ""), pts, got};
+  });
+  return {score: Math.min(s.points, hits.reduce((t, h) => t + h.got, 0)), hits};
+}
+function setResult(sid, r){
+  const prev = S.results[sid];
+  const hist = prev ? [...(prev.history || []), scoreOf(sid)] : [];
+  delete S.self[sid];
+  S.results[sid] = {...r, answer: S.answers[sid] || "", history: hist, at: Date.now()};
+}
+function grade(pid, sids){
+  for (const sid of sids) {
+    const {s} = findSub(sid);
+    const ans = (S.answers[sid] || "").trim(), n = len(ans);
+    if (!ans) setResult(sid, {score:0, hits:[], comment:"未解答です。模範解答と採点のポイントを確認して，解答を入力してから再採点してください。"});
+    else if (n > s.limit) setResult(sid, {score:0, hits:[], comment:`字数の上限（${s.limit}字）を${n - s.limit}字超えています。本試験では採点の対象外になるので，要点を絞って書き直してください。`});
+    else setResult(sid, {...autoScore(s, ans), comment:""});
+  }
+  save();
+  sids.forEach(updateCard); renderSummary();
+}
+
+/* ---------- 結果画面 ---------- */
+const scoreOf = sid => { const v = S.self[sid]; if (v !== undefined && v !== "") return Number(v); const r = S.results[sid]; return r && typeof r.score === "number" ? r.score : null; };
+const tone = (sc, pts) => sc === null ? "" : sc >= pts ? "ok" : sc === 0 ? "bad" : "warn";
+const needsGrade = sid => { const r = S.results[sid]; return !r || (S.answers[sid] || "") !== r.answer; };
+
+function renderResult(){
+  const used = S.submittedAt && S.startedAt ? Math.min(LIMIT_SEC, Math.round((S.submittedAt - S.startedAt) / 1000)) : null;
+  $("#scr-result").innerHTML = `
+  <div class="wrap">
+    <section class="summary" id="summary"></section>
+    ${S.autoSubmitted ? `<div class="notice"><p>試験時間が終了したため，自動で提出しました。</p></div>` : ""}
+    <div class="notice info"><p>自動採点は，採点の観点ごとのキーワードが入っているかで付けた<b>目安</b>です。言い換えた表現は拾えないことがあるので，模範解答と見比べて「自己採点で調整」から点数を直してください。</p></div>
+    <div class="actions">
+      <button id="btn-regrade-all" class="primary">直した設問をまとめて再採点</button>
+      <span class="muted" style="font-size:13px">${used !== null ? `解答時間 ${Math.floor(used / 60)}分${pad(used % 60)}秒` : ""}</span>
+      <button id="btn-reset" class="ghost" style="margin-left:auto">最初からやり直す</button>
+    </div>
+    <div class="confirm" id="reset-confirm" ${resetOpen ? "" : "hidden"}>
+      <p>解答と採点結果をすべて消して，問題選択の画面に戻ります。</p>
+      <div class="actions"><button id="btn-reset-yes" class="primary">消してやり直す</button><button id="btn-reset-no" class="ghost">やめる</button></div>
+    </div>
+    ${S.selected.map(pid => { const p = P(pid); return `
+    <section class="presult">
+      <div class="phead"><h2>${p.no}　${p.title}</h2><span class="pscore" id="ps-${pid}"></span></div>
+      <details class="casebox"><summary>事例文を表示</summary><div class="case" style="margin-top:8px">${p.caseHtml}</div></details>
+      ${subsOf(p).map(({s, q}) => { const v = S.answers[s.id] || ""; const c = counterHtml(v, s.limit); return `
+      <div class="rcard" id="r-${s.id}">
+        <div class="rhead"><span class="lbl">${q.label} ${s.label}</span><span class="pts">${s.points}点</span><span class="score" id="sc-${s.id}"></span></div>
+        <p class="sub-text">${q.lead}　${s.text}</p>
+        <label class="alabel" for="ra-${s.id}">あなたの解答（直して再採点できます）</label>
+        <textarea id="ra-${s.id}" data-rsub="${s.id}" rows="${Math.ceil(s.limit / 22) + 1}">${esc(v)}</textarea>
+        <div class="${c.cls}" id="rc-${s.id}">${c.txt}</div>
+        <div class="feedback" id="fb-${s.id}"></div>
+        <div class="ractions">
+          <button data-regrade="${s.id}" id="rg-${s.id}">再採点</button>
+          <label for="self-${s.id}">自己採点で調整 <select id="self-${s.id}" data-self="${s.id}"><option value="">自動の目安を使う</option>${Array.from({length:s.points + 1}, (_, i) => s.points - i).map(i => `<option value="${i}">${i}点</option>`).join("")}</select></label>
+          <span class="hist" id="h-${s.id}"></span>
+        </div>
+        <details class="model"><summary>模範解答と採点のポイント</summary>
+          <p class="model-ans">${esc(s.model)} <span class="muted">（${len(s.model)}字）</span></p>
+          <ul>${s.criteria.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
+        </details>
+      </div>`; }).join("")}
+    </section>`; }).join("")}
+  </div>`;
+  S.selected.forEach(pid => subsOf(P(pid)).forEach(({s}) => updateCard(s.id)));
+  renderSummary();
+  $("#btn-reset").onclick = () => { resetOpen = true; $("#reset-confirm").hidden = false; $("#btn-reset-yes").focus(); };
+  $("#btn-reset-no").onclick = () => { resetOpen = false; $("#reset-confirm").hidden = true; };
+  $("#btn-reset-yes").onclick = () => { resetOpen = false; S = fresh(); save(); go("start"); };
+  $("#btn-regrade-all").onclick = () => {
+    const by = {};
+    S.selected.forEach(pid => subsOf(P(pid)).forEach(({s}) => { if (needsGrade(s.id)) (by[pid] ||= []).push(s.id); }));
+    Object.entries(by).forEach(([pid, ids]) => grade(pid, ids));
+  };
+}
+
+function updateCard(sid){
+  const box = $("#r-" + sid); if (!box) return;
+  const {s} = findSub(sid), r = S.results[sid], sc = scoreOf(sid);
+  const self = S.self[sid] !== undefined && S.self[sid] !== "";
+  const scEl = $("#sc-" + sid);
+  scEl.className = "score " + tone(sc, s.points);
+  scEl.textContent = sc === null ? "未採点" : `${sc} / ${s.points}点${self ? "（自己採点）" : "（自動）"}`;
+  const fb = $("#fb-" + sid);
+  if (!r) fb.innerHTML = `<p class="muted">まだ採点していません。</p>`;
+  else if (r.comment) fb.innerHTML = `<p>${esc(r.comment)}</p>`;
+  else fb.innerHTML = `<ul class="hits">${r.hits.map(h => { const k = h.got >= h.pts ? "ok" : h.got > 0 ? "warn" : "bad"; const m = k === "ok" ? "○" : k === "warn" ? "△" : "×";
+      return `<li><span class="chip ${k}">${m} ${h.got}/${h.pts}点</span><span>${esc(h.text)}</span></li>`; }).join("")}</ul>`;
+  const sel = $("#self-" + sid); if (sel) sel.value = self ? String(S.self[sid]) : "";
+  const h = $("#h-" + sid);
+  if (h) h.textContent = r?.history?.length ? `採点の履歴：${[...r.history, sc].join(" → ")}点` : "";
+  const b = $("#rg-" + sid);
+  if (b) { b.disabled = !needsGrade(sid); b.textContent = !r ? "採点する" : needsGrade(sid) ? "直した解答で再採点" : "再採点（解答を直すと押せます）"; }
+  const all = $("#btn-regrade-all");
+  if (all) {
+    const n = S.selected.flatMap(pid => subsOf(P(pid)).map(x => x.s.id)).filter(needsGrade).length;
+    all.disabled = n === 0; all.textContent = n ? `直した設問をまとめて再採点（${n}件）` : "直した設問をまとめて再採点";
+  }
+}
+
+function renderSummary(){
+  const el = $("#summary"); if (!el) return;
+  let total = 0, graded = 0, count = 0;
+  const rows = S.selected.map(pid => {
+    const p = P(pid); let pt = 0, done = 0; const subs = subsOf(p);
+    subs.forEach(({s}) => { count++; const sc = scoreOf(s.id); if (sc !== null && !pending.has(s.id)) { pt += sc; done++; graded++; } });
+    total += pt;
+    const ps = $("#ps-" + pid); if (ps) ps.textContent = `${pt} / 50点`;
+    return `<div class="barrow"><span>${p.no}</span><div class="track"><div class="fill" style="width:${pt * 2}%"></div></div><span>${pt} / 50点</span></div>`;
+  }).join("");
+  const allDone = graded === count;
+  const judge = !allDone
+    ? `<span class="chip warn">採点中・未採点 ${count - graded}件</span>`
+    : total >= 60 ? `<span class="chip ok">合格水準（60点以上）</span>` : `<span class="chip bad">合格水準まであと${60 - total}点</span>`;
+  el.innerHTML = `<div><div class="total">${total}<small> / 100点</small></div><div class="judge">${judge}</div></div><div class="bars">${rows}</div>`;
+}
+
+$("#scr-result").addEventListener("input", e => {
+  const id = e.target.dataset.rsub;
+  if (id) {
+    S.answers[id] = e.target.value; save();
+    const c = counterHtml(e.target.value, findSub(id).s.limit);
+    const el = $("#rc-" + id); el.className = c.cls; el.textContent = c.txt;
+    updateCard(id);
+  }
+});
+$("#scr-result").addEventListener("change", e => {
+  const id = e.target.dataset.self;
+  if (id) { S.self[id] = e.target.value; save(); updateCard(id); renderSummary(); }
+});
+$("#scr-result").addEventListener("click", e => {
+  const b = e.target.closest("[data-regrade]"); if (!b) return;
+  const id = b.dataset.regrade; grade(findSub(id).p.id, [id]);
+});
+
+/* ---------- 起動 ---------- */
+if (S.phase === "exam" || S.phase === "review") {
+  if (!S.startedAt || !S.selected.length) S = fresh();
+  else if (Date.now() - S.startedAt >= LIMIT_SEC * 1000) { S.phase = "review"; }
+}
+cur = S.selected[0] || null;
+if ((S.phase === "exam" || S.phase === "review") && Date.now() - S.startedAt >= LIMIT_SEC * 1000) { go("review"); }
+else go(S.phase);
+</script>
